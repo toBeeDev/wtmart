@@ -1,0 +1,2 @@
+# Prisma migration lock — provider 변경 감지용
+provider = "postgresql"

@@ -1,0 +1,175 @@
+// 무전기샵 MVP — schema.sql 이식본
+// carts/cart_items 제외(2차, cartStore로 대체) · Auth.js JWT 전략이라 어댑터 테이블 없음
+// 금액 단위: 원(KRW) 정수. id는 schema.sql 그대로 BIGINT.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          BigInt   @id @default(autoincrement())
+  provider    String   @default("kakao") @db.VarChar(20) // 2차: 'naver'
+  providerUid String   @map("provider_uid") @db.VarChar(100)
+  email       String?  @db.VarChar(255)
+  name        String?  @db.VarChar(100)
+  phone       String?  @db.VarChar(20) // SSO 미수집 → 첫 주문 때 백필
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  orders Order[]
+
+  @@unique([provider, providerUid], map: "uq_users_provider")
+  @@map("users")
+}
+
+model Product {
+  id           BigInt   @id @default(autoincrement())
+  name         String   @db.VarChar(200)
+  category     String   @db.VarChar(50) // 생활용/업무용/LTE/악세서리
+  summary      String?  @db.VarChar(500)
+  description  String?  @db.Text
+  salePrice    Int      @map("sale_price")
+  listPrice    Int?     @map("list_price") // 취소선용
+  thumbnailUrl String?  @map("thumbnail_url") @db.VarChar(500)
+  status       String   @default("on_sale") @db.VarChar(20) // on_sale / hidden
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  variants ProductVariant[]
+
+  @@map("products")
+}
+
+model ProductVariant {
+  id         BigInt   @id @default(autoincrement())
+  productId  BigInt   @map("product_id")
+  optionName String   @map("option_name") @db.VarChar(100) // "색상: 빨강"
+  sku        String   @unique(map: "uq_variants_sku") @db.VarChar(50)
+  extraPrice Int      @default(0) @map("extra_price") // 옵션 추가금
+  stockQty   Int      @default(0) @map("stock_qty") // ★ 재고 단일 컬럼
+  status     String   @default("on_sale") @db.VarChar(20) // on_sale / soldout
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Restrict)
+  orderItems OrderItem[]
+
+  @@index([productId], map: "ix_variants_product")
+  @@map("product_variants")
+}
+
+model Order {
+  id            BigInt    @id @default(autoincrement())
+  orderNo       String    @unique(map: "uq_orders_no") @map("order_no") @db.VarChar(30)
+  userId        BigInt    @map("user_id")
+  status        String    @default("pending") @db.VarChar(20)
+  itemsAmount   Int       @map("items_amount")
+  shippingFee   Int       @default(0) @map("shipping_fee")
+  totalAmount   Int       @map("total_amount") // = items + shipping (서버 계산)
+  // 배송지 스냅샷
+  receiverName  String    @map("receiver_name") @db.VarChar(100)
+  receiverPhone String    @map("receiver_phone") @db.VarChar(20)
+  zipcode       String    @db.VarChar(10)
+  address1      String    @db.VarChar(300)
+  address2      String?   @db.VarChar(300)
+  deliveryMsg   String?   @map("delivery_msg") @db.VarChar(200)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  paidAt        DateTime? @map("paid_at") @db.Timestamptz(6)
+  // 반품입고 확인 시각. 출고 후 환불의 재고복원을 1회만 허용(유령재고 차단)하는 멱등 가드.
+  restockedAt   DateTime? @map("restocked_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  items    OrderItem[]
+  payments Payment[]
+  refunds  Refund[]
+  shipment Shipment?
+
+  @@index([userId], map: "ix_orders_user")
+  @@index([status], map: "ix_orders_status")
+  @@map("orders")
+}
+
+model OrderItem {
+  id          BigInt @id @default(autoincrement())
+  orderId     BigInt @map("order_id")
+  variantId   BigInt @map("variant_id")
+  productName String @map("product_name") @db.VarChar(200) // ★ 스냅샷
+  optionName  String @map("option_name") @db.VarChar(100) // ★ 스냅샷
+  unitPrice   Int    @map("unit_price") // ★ 스냅샷 (sale_price + extra_price)
+  qty         Int
+  subtotal    Int // unit_price * qty
+
+  order   Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+
+  @@index([orderId], map: "ix_order_items_order")
+  @@map("order_items")
+}
+
+model Payment {
+  id          BigInt    @id @default(autoincrement())
+  orderId     BigInt    @map("order_id")
+  pg          String    @default("toss") @db.VarChar(20)
+  pgTid       String    @unique(map: "uq_payments_tid") @map("pg_tid") @db.VarChar(100) // ★ 멱등 키
+  method      String?   @db.VarChar(30) // card / easypay / transfer
+  amount      Int
+  status      String    @default("ready") @db.VarChar(20) // ready/paid/cancelled/partial_cancelled/failed
+  approvedAt  DateTime? @map("approved_at") @db.Timestamptz(6)
+  rawResponse Json?     @map("raw_response") // PG 원본 (대사/디버깅)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  order   Order    @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  refunds Refund[]
+
+  @@index([orderId], map: "ix_payments_order")
+  @@map("payments")
+}
+
+model Refund {
+  id          BigInt    @id @default(autoincrement())
+  orderId     BigInt    @map("order_id")
+  paymentId   BigInt    @map("payment_id")
+  amount      Int // MVP는 전체환불만, 컬럼은 부분환불 대비 보존
+  reason      String?   @db.VarChar(300)
+  status      String    @default("requested") @db.VarChar(20) // requested/done/failed
+  pgCancelTid String?   @map("pg_cancel_tid") @db.VarChar(100)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  processedAt DateTime? @map("processed_at") @db.Timestamptz(6)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+
+  @@index([orderId], map: "ix_refunds_order")
+  @@map("refunds")
+}
+
+model Shipment {
+  id          BigInt    @id @default(autoincrement())
+  orderId     BigInt    @unique(map: "uq_shipments_order") @map("order_id")
+  courier     String?   @db.VarChar(50)
+  trackingNo  String?   @map("tracking_no") @db.VarChar(50)
+  shippedAt   DateTime? @map("shipped_at") @db.Timestamptz(6)
+  deliveredAt DateTime? @map("delivered_at") @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Restrict)
+
+  @@map("shipments")
+}
+
+model AdminUser {
+  id           BigInt   @id @default(autoincrement())
+  email        String   @unique(map: "uq_admin_email") @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255) // bcrypt. 평문 금지
+  name         String?  @db.VarChar(100)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("admin_users")
+}

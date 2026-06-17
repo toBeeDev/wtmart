@@ -1,0 +1,196 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css");
+@import "tailwindcss";
+
+/* ============================================================
+   무전기마트 디자인 시스템 — "정밀 테크 커머스"
+   화이트 + 쿨 뉴트럴 / 코발트 블루 단일 액센트 / Pretendard
+   ============================================================ */
+/* monday.com Vibe 디자인 시스템 토큰 정렬 (✓ = Figma 파일 검증값) */
+@theme {
+  --color-bg: #f6f7fb;          /* ✓ allgrey-background */
+  --color-surface: #ffffff;     /* ✓ primary-background */
+  --color-border: #d0d4e4;      /* ✓ layout-border */
+  --color-ink: #323338;         /* ✓ primary-text */
+  --color-ink-2: #505362;       /* (보간: primary~secondary 중간) */
+  --color-muted: #676879;       /* ✓ secondary-text */
+  --color-brand: #0073ea;       /* Vibe primary (문서값) */
+  --color-brand-strong: #0060b9;/* primary-hover */
+  --color-brand-ink: #ffffff;
+  --color-brand-soft: #e6f1ff;  /* primary-selected(light) */
+  --color-accent: #6e6eff;      /* ✓ Vibe purple */
+  --color-danger: #d83a52;      /* Vibe negative */
+  --color-success: #00b267;     /* ✓ Vibe green */
+
+  --radius-card: 12px;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 1px 2px rgba(10, 15, 31, 0.04), 0 10px 30px -16px rgba(10, 15, 31, 0.18);
+  --shadow-lift: 0 18px 48px -20px rgba(20, 45, 130, 0.32);
+
+  --font-sans: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  letter-spacing: -0.011em;
+  font-feature-settings: "ss01";
+}
+
+::selection {
+  background: var(--color-brand);
+  color: #fff;
+}
+
+/* 숫자 정렬 */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 버튼 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  border-radius: 8px; /* Vibe 버튼: 사각 라운드 */
+  font-weight: 650;
+  line-height: 1;
+  padding: 0.8rem 1.25rem;
+  transition:
+    transform 0.12s ease,
+    background-color 0.15s ease,
+    box-shadow 0.15s ease,
+    opacity 0.15s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-primary {
+  background: var(--color-brand);
+  color: var(--color-brand-ink);
+  box-shadow: 0 8px 22px -12px rgba(0, 115, 234, 0.7);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--color-brand-strong);
+}
+.btn-outline {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border);
+}
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--color-ink);
+}
+.btn-kakao {
+  background: #fee500;
+  color: #181600;
+}
+.btn-kakao:hover:not(:disabled) {
+  filter: brightness(0.96);
+}
+
+/* ---------- 카드 ---------- */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+.card-soft {
+  box-shadow: var(--shadow-soft);
+}
+
+/* ---------- 칩 ---------- */
+.chip {
+  border-radius: var(--radius-pill);
+  padding: 0.5rem 0.95rem;
+  font-size: 0.875rem;
+  font-weight: 550;
+  transition: all 0.15s ease;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-muted);
+  cursor: pointer;
+}
+.chip:hover {
+  color: var(--color-ink);
+}
+.chip-active {
+  background: var(--color-ink);
+  color: #fff;
+  border-color: var(--color-ink);
+}
+
+/* ---------- 인풋 ---------- */
+.input {
+  width: 100%;
+  border-radius: 11px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  padding: 0.7rem 0.85rem;
+  font-size: 0.92rem;
+  color: var(--color-ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.input::placeholder {
+  color: #aab2c0;
+}
+.input:focus {
+  outline: none;
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px var(--color-brand-soft);
+}
+
+/* ---------- 진입 애니메이션 ---------- */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.rise {
+  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* 시그널(전파) 모티프 */
+.signal-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Scroll Down 큐 */
+@keyframes nudge {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.65;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 1;
+  }
+}
+.nudge {
+  animation: nudge 1.8s ease-in-out infinite;
+}
+
+/* 큰 CTA */
+.btn-lg {
+  padding: 1rem 1.6rem;
+  font-size: 1rem;
+}
