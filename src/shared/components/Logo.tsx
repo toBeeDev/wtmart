@@ -8,16 +8,17 @@ export function Logo({ light = false }: { light?: boolean }) {
     <Link
       href="/"
       aria-label="무전기마트 홈"
-      className={`flex shrink-0 items-center gap-2 text-[17px] font-extrabold tracking-tight ${
+      className={`group flex shrink-0 items-center gap-2.5 text-[17px] font-medium tracking-tight ${
         light ? "text-white" : "text-ink"
       }`}
     >
-      <span className="relative grid h-7 w-7 place-items-center rounded-[9px] bg-brand text-brand-ink">
-        <span className="absolute h-2 w-2 rounded-full bg-white" />
-        <span className="absolute h-3.5 w-3.5 rounded-full border border-white/70" />
-        <span className="absolute h-5 w-5 rounded-full border border-white/35" />
+      {/* 미니멀 모노톤 마크 — 전파 동심원 */}
+      <span className="relative grid h-6 w-6 place-items-center">
+        <span className={`absolute h-1.5 w-1.5 rounded-full ${light ? "bg-white" : "bg-ink"}`} />
+        <span className={`absolute h-3.5 w-3.5 rounded-full border ${light ? "border-white/55" : "border-ink/45"}`} />
+        <span className={`absolute h-6 w-6 rounded-full border ${light ? "border-white/25" : "border-ink/20"}`} />
       </span>
-      무전기마트
+      <span className="display text-[19px]">무전기마트</span>
     </Link>
   );
 }

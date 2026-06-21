@@ -1,44 +1,53 @@
-import { Suspense } from "react";
 import { HomeHero } from "./view/HomeHero";
-import { ProductListView } from "./view/ProductListView";
+import { ProductShowcase } from "./view/ProductShowcase";
+import { ResourceCards } from "./view/ResourceCards";
+import { NewsSection } from "./view/NewsSection";
 import { GuideSection } from "./view/GuideSection";
-import { CareSection } from "./view/CareSection";
-import { Container } from "@/shared/components/Container";
-import { SectionHeader } from "@/shared/components/SectionHeader";
+import { StoreSection } from "./view/StoreSection";
+import { ContactSection } from "./view/ContactSection";
 
 export default function HomePage() {
   return (
     <>
       <HomeHero />
 
-      {/* 추천 상품 — 히어로 위로 올라온 시트 */}
-      <section className="relative z-10 -mt-7 rounded-t-[28px] bg-bg">
-        <Container className="py-12">
-          <Suspense fallback={<div className="py-12 text-center text-muted">불러오는 중…</div>}>
-            <ProductListView />
-          </Suspense>
-        </Container>
+      {/* 제품 쇼케이스 */}
+      <section className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <ProductShowcase />
       </section>
 
-      {/* 슬기로운 무전기 생활 — 유튜브 사용법 (회색 밴드) */}
-      <section id="guide" className="scroll-mt-20 bg-surface">
-        <Container className="py-16">
-          <SectionHeader
-            title="슬기로운 무전기 생활"
-            subtitle="무전기를 더 똑똑하게 쓰는 법, 영상으로 만나보세요"
-            moreHref="https://www.youtube.com/results?search_query=무전기+사용법"
-            moreLabel="유튜브에서 더보기"
-          />
+      {/* 자료실 / 동영상 */}
+      <section id="resources" className="scroll-mt-24 bg-bg">
+        <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+          <ResourceCards />
+        </div>
+      </section>
+
+      {/* 슬기로운 무전기 생활 */}
+      <section id="guide" className="scroll-mt-24">
+        <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+          <div className="mb-8">
+            <p className="eyebrow text-brand">GUIDE</p>
+            <h2 className="display mt-3 text-2xl font-bold sm:text-[1.9rem]">슬기로운 무전기 생활</h2>
+          </div>
           <GuideSection />
-        </Container>
+        </div>
       </section>
 
-      {/* 케어 / 이용 안내 (회색 밴드) */}
-      <section className="bg-bg">
-        <Container className="py-16">
-          <CareSection />
-        </Container>
+      {/* NEWS */}
+      <section id="news" className="scroll-mt-24 bg-bg">
+        <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-8 sm:py-20">
+          <NewsSection />
+        </div>
       </section>
+
+      {/* CONTACT — 매장 안내 + 문의 폼 */}
+      <section id="contact" className="scroll-mt-20 bg-bg">
+        <div className="mx-auto w-full max-w-6xl px-5 pt-16 sm:px-8 sm:pt-20">
+          <StoreSection />
+        </div>
+      </section>
+      <ContactSection />
     </>
   );
 }

@@ -5,77 +5,86 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { useCartStore, cartCount } from "@/shared/stores/cartStore";
-import { Logo } from "./Logo";
-import { NavMenu } from "./NavMenu";
+
+const NAV = [
+  { label: "PRODUCT", href: "/products" },
+  { label: "SERVICE", href: "/#resources" },
+  { label: "NEWS", href: "/#news" },
+];
 
 export function Header() {
-  const pathname = usePathname();
   const router = useRouter();
-  const overlay = pathname === "/"; // 홈은 풀블리드 히어로 위 투명 내비
+  const pathname = usePathname();
+  const { data: session } = useSession();
+  const isCustomer = session?.user?.role === "customer";
 
-  const { data: session, status } = useSession();
   const hasHydrated = useCartStore((s) => s._hasHydrated);
   const items = useCartStore((s) => s.items);
   const count = hasHydrated ? cartCount(items) : 0;
-  const isCustomer = session?.user?.role === "customer";
 
   const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [q, setQ] = useState("");
 
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
     const term = q.trim();
-    router.push(term ? `/?q=${encodeURIComponent(term)}#products` : "/#products");
+    router.push(term ? `/products?q=${encodeURIComponent(term)}` : "/products");
     setSearchOpen(false);
+    setMenuOpen(false);
   }
 
-  const wrap = overlay
-    ? "absolute inset-x-0 top-0 z-40"
-    : "sticky top-0 z-40 border-b border-border/70 bg-surface/85 backdrop-blur-xl";
-  const tone = overlay ? "text-white" : "text-ink";
-  const link = overlay ? "text-white/80 hover:text-white" : "text-ink-2 hover:text-ink";
-  const iconBtn = overlay
-    ? "text-white/85 hover:bg-white/10 hover:text-white"
-    : "text-ink-2 hover:bg-bg hover:text-ink";
+  const active = (href: string) => (href === "/products" ? pathname.startsWith("/products") : false);
 
   return (
-    <header className={wrap}>
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:px-6">
+    <header className="sticky top-0 z-50 border-b border-border bg-surface/90 backdrop-blur-xl">
+      <div className="mx-auto flex h-[68px] max-w-6xl items-center px-5 sm:px-8">
         {/* 로고 */}
-        <Logo light={overlay} />
+        <Link href="/" aria-label="무전기마트 홈" className="shrink-0">
+          <span className="display text-xl font-bold tracking-[0.04em] text-ink">무전기마트</span>
+        </Link>
 
-        {/* 유형별 드롭다운 내비 (데스크탑) */}
-        <div className="hidden flex-1 justify-center lg:flex">
-          <NavMenu light={overlay} />
-        </div>
+        {/* 데스크탑 내비 (중앙) */}
+        <nav className="ml-auto hidden items-center gap-9 lg:flex">
+          {NAV.map((n) => (
+            <Link
+              key={n.label}
+              href={n.href}
+              className={`text-[13px] font-medium tracking-[0.14em] transition hover:text-ink ${
+                active(n.href) ? "text-ink" : "text-ink-2"
+              }`}
+            >
+              {n.label}
+            </Link>
+          ))}
+        </nav>
 
-        {/* 우측 아이콘 */}
-        <div className={`ml-auto flex items-center gap-1 lg:ml-0 ${tone}`}>
-          <button
-            onClick={() => setSearchOpen((v) => !v)}
-            className={`grid h-9 w-9 place-items-center rounded-full transition ${iconBtn}`}
-            title="검색"
-            aria-label="검색"
-          >
+        {/* 우측 유틸 */}
+        <div className="ml-auto flex items-center gap-1 lg:ml-9 lg:gap-2">
+          {/* 언어 (데스크탑) */}
+          <div className="mr-1 hidden items-center gap-1.5 text-[11px] tracking-wider text-muted lg:flex">
+            <span className="font-semibold text-ink">KR</span>
+            <span className="text-border">·</span>
+            <span className="cursor-default">EN</span>
+            <span className="text-border">·</span>
+            <span className="cursor-default">CH</span>
+          </div>
+
+          <IconBtn label="검색" onClick={() => setSearchOpen((v) => !v)}>
             <SearchIcon />
-          </button>
+          </IconBtn>
 
           {isCustomer ? (
-            <Link href="/orders" className={`grid h-9 w-9 place-items-center rounded-full transition ${iconBtn}`} title="내 주문">
+            <Link href="/orders" className="grid h-9 w-9 place-items-center rounded-full text-ink-2 transition hover:bg-black/[0.04] hover:text-ink" title="내 주문">
               <UserIcon />
             </Link>
           ) : (
-            <button
-              onClick={() => signIn("kakao")}
-              className={`grid h-9 w-9 place-items-center rounded-full transition ${iconBtn}`}
-              title="로그인"
-              aria-label="로그인"
-            >
+            <IconBtn label="로그인" onClick={() => signIn("kakao")}>
               <UserIcon />
-            </button>
+            </IconBtn>
           )}
 
-          <Link href="/cart" className={`relative grid h-9 w-9 place-items-center rounded-full transition ${iconBtn}`} title="장바구니">
+          <Link href="/cart" className="relative grid h-9 w-9 place-items-center rounded-full text-ink-2 transition hover:bg-black/[0.04] hover:text-ink" title="장바구니">
             <BagIcon />
             {count > 0 && (
               <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold text-brand-ink tabular">
@@ -84,18 +93,21 @@ export function Header() {
             )}
           </Link>
 
-          {isCustomer && (
-            <button onClick={() => signOut({ callbackUrl: "/" })} className={`ml-1 hidden text-xs font-medium sm:block ${link}`}>
-              로그아웃
-            </button>
-          )}
+          {/* 모바일 햄버거 */}
+          <button
+            onClick={() => setMenuOpen((v) => !v)}
+            className="grid h-9 w-9 place-items-center rounded-full text-ink-2 transition hover:bg-black/[0.04] hover:text-ink lg:hidden"
+            aria-label="메뉴"
+          >
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}
+          </button>
         </div>
       </div>
 
-      {/* 검색 바 (토글) */}
+      {/* 검색 바 */}
       {searchOpen && (
-        <div className={overlay ? "bg-black/40 backdrop-blur-md" : "border-t border-border bg-surface"}>
-          <form onSubmit={submitSearch} className="mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 sm:px-6">
+        <div className="border-t border-border bg-surface">
+          <form onSubmit={submitSearch} className="mx-auto flex max-w-6xl items-center gap-2 px-5 py-3 sm:px-8">
             <input
               autoFocus
               value={q}
@@ -103,19 +115,60 @@ export function Header() {
               placeholder="찾는 무전기를 검색하세요"
               className="input flex-1"
             />
-            <button type="submit" className="btn btn-primary">
-              검색
-            </button>
+            <button type="submit" className="btn btn-primary">검색</button>
           </form>
+        </div>
+      )}
+
+      {/* 모바일 메뉴 */}
+      {menuOpen && (
+        <div className="border-t border-border bg-surface lg:hidden">
+          <nav className="mx-auto flex max-w-6xl flex-col px-5 py-2 sm:px-8">
+            {NAV.map((n) => (
+              <Link
+                key={n.label}
+                href={n.href}
+                onClick={() => setMenuOpen(false)}
+                className="border-b border-border/70 py-3.5 text-sm font-medium tracking-[0.12em] text-ink-2 transition hover:text-ink"
+              >
+                {n.label}
+              </Link>
+            ))}
+            <div className="flex items-center justify-between py-3.5 text-sm">
+              <span className="tracking-wider text-muted">
+                <span className="font-semibold text-ink">KR</span> · EN · CH
+              </span>
+              {isCustomer ? (
+                <button onClick={() => { signOut({ callbackUrl: "/" }); setMenuOpen(false); }} className="text-ink-2 hover:text-ink">
+                  로그아웃
+                </button>
+              ) : (
+                <button onClick={() => signIn("kakao")} className="text-ink-2 hover:text-ink">로그인</button>
+              )}
+            </div>
+          </nav>
         </div>
       )}
     </header>
   );
 }
 
+function IconBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+      className="grid h-9 w-9 place-items-center rounded-full text-ink-2 transition hover:bg-black/[0.04] hover:text-ink"
+    >
+      {children}
+    </button>
+  );
+}
+
 function SearchIcon() {
   return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.2-3.2" />
     </svg>
@@ -123,7 +176,7 @@ function SearchIcon() {
 }
 function UserIcon() {
   return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <circle cx="12" cy="8" r="4" />
       <path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6" />
     </svg>
@@ -131,9 +184,23 @@ function UserIcon() {
 }
 function BagIcon() {
   return (
-    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg className="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d="M6 7h12l-1 13H7L6 7z" />
       <path d="M9 7a3 3 0 0 1 6 0" />
+    </svg>
+  );
+}
+function MenuIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+function CloseIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   );
 }

@@ -1,140 +1,251 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useProducts } from "../model/queries";
-import { type ProductSort } from "../model/types";
+import { CATEGORIES, type ProductSort, type ProductListItem } from "../model/types";
 import { ProductCard } from "./ProductCard";
-import { SectionHeader } from "@/shared/components/SectionHeader";
 
 const SORTS: { value: ProductSort; label: string }[] = [
-  { value: "latest", label: "최신순" },
+  { value: "latest", label: "신상품순" },
   { value: "price_asc", label: "낮은가격순" },
   { value: "price_desc", label: "높은가격순" },
 ];
 
-// 픽토그램 카테고리. emoji는 임시 플레이스홀더 — 이미지 받으면 image 필드 추가 후
-// 아래 렌더에서 <Image>로 교체하면 됨(예: public/category/생활용.png).
-const TABS: { label: string; category?: string; emoji: string }[] = [
-  { label: "베스트셀러", category: undefined, emoji: "🔥" },
-  { label: "생활용", category: "생활용", emoji: "📻" },
-  { label: "업무용", category: "업무용", emoji: "🛠️" },
-  { label: "LTE", category: "LTE", emoji: "📡" },
-  { label: "악세서리", category: "악세서리", emoji: "🎧" },
-];
+const PAGE_SIZE = 9;
+
+function isDiscounted(p: ProductListItem) {
+  return p.listPrice != null && p.listPrice > p.priceFrom;
+}
 
 export function ProductListView() {
   const router = useRouter();
+  const pathname = usePathname();
   const params = useSearchParams();
   const category = params.get("category") ?? undefined;
   const sort = (params.get("sort") as ProductSort) ?? "latest";
+  const deal = params.get("deal") === "1";
   const q = (params.get("q") ?? "").trim();
+  const page = Math.max(1, Number(params.get("page")) || 1);
 
-  const { data: allProducts, isLoading, isError } = useProducts(category, sort);
-  // 검색어는 클라이언트에서 상품명 기준으로 필터
-  const products = q
-    ? allProducts?.filter((p) => p.name.toLowerCase().includes(q.toLowerCase()))
-    : allProducts;
+  // 전체 상품을 한 번에 받아 클라이언트에서 필터/페이지 → 제자리 즉시 갱신
+  const { data: all, isLoading, isError } = useProducts(undefined, sort);
 
-  function setParam(key: string, value?: string) {
+  function setParams(patch: Record<string, string | undefined>, resetPage = true) {
     const next = new URLSearchParams(params.toString());
-    if (value) next.set(key, value);
-    else next.delete(key);
-    router.push(`/?${next.toString()}`);
+    Object.entries(patch).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
+    if (resetPage) next.delete("page");
+    const qs = next.toString();
+    router.push(`${pathname}${qs ? `?${qs}` : ""}#products`, { scroll: false });
   }
 
+  // 카테고리별 카운트 (검색어 반영)
+  const searched = (all ?? []).filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()));
+  const counts: Record<string, number> = { __all: searched.length };
+  for (const c of CATEGORIES) counts[c] = searched.filter((p) => p.category === c).length;
+  const dealCount = searched.filter(isDiscounted).length;
+
+  // 화면 필터
+  let filtered = searched;
+  if (category) filtered = filtered.filter((p) => p.category === category);
+  if (deal) filtered = filtered.filter(isDiscounted);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, totalPages);
+  const pageItems = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+
   return (
-    <div id="products" className="scroll-mt-20 space-y-6">
-      {q ? (
-        <div>
-          <h2 className="text-2xl font-extrabold tracking-tight">{`'${q}' 검색결과`}</h2>
-          <p className="mt-1 text-sm text-muted">상품명으로 검색했어요.</p>
-        </div>
-      ) : (
-        <>
-        <SectionHeader title="이달의 추천 무전기" subtitle="베스트셀러부터 신상품까지 한눈에" />
-        {/* 픽토그램 카테고리 (원형) */}
-        <div className="flex items-center justify-between gap-4">
-          <nav className="flex gap-4 overflow-x-auto py-1 sm:gap-6">
-            {TABS.map((t) => {
-              const active = category === t.category;
-              return (
-                <button
-                  key={t.label}
-                  onClick={() => setParam("category", t.category)}
-                  className="group flex shrink-0 flex-col items-center gap-1.5"
-                  aria-pressed={active}
-                >
-                  {/* 이미지 받으면 이 span 내부를 <Image src=...>로 교체 */}
-                  <span
-                    className={`grid h-12 w-12 place-items-center rounded-full text-xl transition ${
-                      active
-                        ? "bg-brand-soft ring-2 ring-brand"
-                        : "bg-bg group-hover:bg-black/5"
-                    }`}
-                  >
-                    {t.emoji}
-                  </span>
-                  <span className={`text-xs font-semibold ${active ? "text-brand" : "text-ink-2"}`}>
-                    {t.label}
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* 정렬 드롭다운 (커스텀 화살표) */}
-          <div className="relative shrink-0">
-            <select
-              value={sort}
-              onChange={(e) => setParam("sort", e.target.value)}
-              className="appearance-none rounded-full border border-border bg-surface py-2 pl-4 pr-9 text-sm font-medium text-ink focus:outline-none focus:ring-2 focus:ring-brand/30"
-            >
-              {SORTS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
+    <div id="products" className="scroll-mt-24">
+      <div className="flex flex-col gap-8 lg:flex-row lg:gap-10">
+        {/* ── 사이드바 ── */}
+        <aside className="lg:w-56 lg:shrink-0">
+          <div className="lg:sticky lg:top-24">
+            <SidebarSection label="카테고리">
+              <SidebarItem
+                active={!category}
+                onClick={() => setParams({ category: undefined })}
+                label="전체상품"
+                count={counts.__all}
+              />
+              {CATEGORIES.map((c) => (
+                <SidebarItem
+                  key={c}
+                  active={category === c}
+                  onClick={() => setParams({ category: c })}
+                  label={c}
+                  count={counts[c]}
+                />
               ))}
-            </select>
-            <svg
-              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </div>
-        </div>
-        </>
-      )}
+            </SidebarSection>
 
-      {isLoading && <GridSkeleton />}
-      {isError && <p className="py-16 text-center text-danger">상품을 불러오지 못했습니다.</p>}
-      {products && products.length === 0 && (
-        <p className="py-16 text-center text-muted">
-          {q ? `'${q}'에 해당하는 상품이 없어요.` : "등록된 상품이 없습니다."}
-        </p>
-      )}
-      {products && products.length > 0 && (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {products.map((p, i) => (
-            <div key={p.id} className="rise" style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}>
-              <ProductCard product={p} />
+            <SidebarSection label="정렬">
+              {SORTS.map((s) => (
+                <SidebarItem
+                  key={s.value}
+                  active={sort === s.value}
+                  onClick={() => setParams({ sort: s.value === "latest" ? undefined : s.value })}
+                  label={s.label}
+                />
+              ))}
+            </SidebarSection>
+
+            <SidebarSection label="필터">
+              <SidebarItem
+                active={deal}
+                onClick={() => setParams({ deal: deal ? undefined : "1" })}
+                label="할인상품"
+                count={dealCount}
+              />
+            </SidebarSection>
+          </div>
+        </aside>
+
+        {/* ── 그리드 ── */}
+        <div className="min-w-0 flex-1">
+          {/* 활성 필터 요약 */}
+          <div className="mb-5 flex flex-wrap items-center gap-2 text-sm text-muted">
+            {q && <span className="font-medium text-ink">{`'${q}' 검색결과`}</span>}
+            <span>
+              {category ?? "전체"}
+              {deal && " · 할인"} <span className="tabular text-ink">{filtered.length}</span>개
+            </span>
+          </div>
+
+          {isLoading && <GridSkeleton />}
+          {isError && <p className="py-20 text-center text-danger">상품을 불러오지 못했습니다.</p>}
+          {!isLoading && !isError && pageItems.length === 0 && (
+            <p className="py-20 text-center text-muted">조건에 맞는 상품이 없어요.</p>
+          )}
+
+          {pageItems.length > 0 && (
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+              {pageItems.map((p, i) => (
+                <div key={p.id} className="rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+                  <ProductCard product={p} />
+                </div>
+              ))}
             </div>
-          ))}
+          )}
+
+          {totalPages > 1 && (
+            <Pagination
+              page={current}
+              totalPages={totalPages}
+              onPage={(p) => setParams({ page: p === 1 ? undefined : String(p) }, false)}
+            />
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }
 
+/* ───────── 사이드바 조각 ───────── */
+function SidebarSection({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="border-b border-border py-4 first:pt-0">
+      <p className="eyebrow mb-2 text-muted">{label}</p>
+      <div className="flex flex-col">{children}</div>
+    </div>
+  );
+}
+
+function SidebarItem({
+  active,
+  onClick,
+  label,
+  count,
+}: {
+  active?: boolean;
+  onClick: () => void;
+  label: string;
+  count?: number;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={active}
+      className={`flex items-center justify-between rounded-md px-2.5 py-2 text-sm transition ${
+        active ? "bg-brand-soft font-semibold text-ink" : "text-ink-2 hover:bg-black/[0.04] hover:text-ink"
+      }`}
+    >
+      <span>{label}</span>
+      {count != null && (
+        <span
+          className={`tabular text-xs ${active ? "text-brand-strong" : "text-muted"}`}
+        >
+          {count}
+        </span>
+      )}
+    </button>
+  );
+}
+
+/* ───────── 페이지네이션 ───────── */
+function Pagination({
+  page,
+  totalPages,
+  onPage,
+}: {
+  page: number;
+  totalPages: number;
+  onPage: (p: number) => void;
+}) {
+  const pages = pageList(page, totalPages);
+  return (
+    <nav className="mt-10 flex items-center justify-center gap-1.5 text-sm">
+      <button
+        onClick={() => onPage(page - 1)}
+        disabled={page <= 1}
+        className="rounded-md px-3 py-2 text-ink-2 transition hover:bg-black/[0.04] disabled:opacity-30"
+      >
+        ← 이전
+      </button>
+      {pages.map((p, i) =>
+        p === "…" ? (
+          <span key={`gap${i}`} className="px-1.5 text-muted">
+            …
+          </span>
+        ) : (
+          <button
+            key={p}
+            onClick={() => onPage(p as number)}
+            aria-current={p === page}
+            className={`grid h-9 min-w-9 place-items-center rounded-md px-2 tabular transition ${
+              p === page ? "bg-ink font-semibold text-surface" : "text-ink-2 hover:bg-black/[0.04]"
+            }`}
+          >
+            {p}
+          </button>
+        ),
+      )}
+      <button
+        onClick={() => onPage(page + 1)}
+        disabled={page >= totalPages}
+        className="rounded-md px-3 py-2 text-ink-2 transition hover:bg-black/[0.04] disabled:opacity-30"
+      >
+        다음 →
+      </button>
+    </nav>
+  );
+}
+
+// 1 2 3 … 9 10 형태 압축
+function pageList(page: number, total: number): (number | "…")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const out: (number | "…")[] = [1];
+  const lo = Math.max(2, page - 1);
+  const hi = Math.min(total - 1, page + 1);
+  if (lo > 2) out.push("…");
+  for (let i = lo; i <= hi; i++) out.push(i);
+  if (hi < total - 1) out.push("…");
+  out.push(total);
+  return out;
+}
+
 function GridSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-      {Array.from({ length: 8 }).map((_, i) => (
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+      {Array.from({ length: 6 }).map((_, i) => (
         <div key={i} className="aspect-[3/4] animate-pulse rounded-card bg-black/5" />
       ))}
     </div>

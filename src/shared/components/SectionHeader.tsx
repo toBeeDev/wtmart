@@ -13,14 +13,17 @@ export function SectionHeader({
   moreLabel?: string;
 }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
+    <div className="mb-8 flex items-end justify-between gap-4">
       <div>
-        <h2 className="text-xl font-extrabold tracking-tight sm:text-[1.6rem]">{title}</h2>
-        {subtitle && <p className="mt-1.5 text-sm text-muted sm:text-[15px]">{subtitle}</p>}
+        <h2 className="display text-2xl sm:text-[1.9rem]">{title}</h2>
+        {subtitle && <p className="mt-2 text-sm font-light text-muted sm:text-[15px]">{subtitle}</p>}
       </div>
       {moreHref && (
-        <Link href={moreHref} className="shrink-0 text-sm font-medium text-muted transition hover:text-ink">
-          {moreLabel} ›
+        <Link
+          href={moreHref}
+          className="shrink-0 border-b border-ink/30 pb-0.5 text-sm text-ink-2 transition hover:border-ink hover:text-ink"
+        >
+          {moreLabel}
         </Link>
       )}
     </div>

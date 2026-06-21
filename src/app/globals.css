@@ -1,33 +1,42 @@
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap");
 @import "tailwindcss";
 
 /* ============================================================
-   무전기마트 디자인 시스템 — "정밀 테크 커머스"
-   화이트 + 쿨 뉴트럴 / 코발트 블루 단일 액센트 / Pretendard
+   무전기마트 디자인 시스템 — "콰이엇 모던 커머스"
+   웜 뉴트럴(샌드/그레이지) 바탕 · 클레이 단일 액센트 ·
+   디스플레이 세리프 + Pretendard 본문 · 여백 중심 에디토리얼
    ============================================================ */
-/* monday.com Vibe 디자인 시스템 토큰 정렬 (✓ = Figma 파일 검증값) */
 @theme {
-  --color-bg: #f6f7fb;          /* ✓ allgrey-background */
-  --color-surface: #ffffff;     /* ✓ primary-background */
-  --color-border: #d0d4e4;      /* ✓ layout-border */
-  --color-ink: #323338;         /* ✓ primary-text */
-  --color-ink-2: #505362;       /* (보간: primary~secondary 중간) */
-  --color-muted: #676879;       /* ✓ secondary-text */
-  --color-brand: #0073ea;       /* Vibe primary (문서값) */
-  --color-brand-strong: #0060b9;/* primary-hover */
-  --color-brand-ink: #ffffff;
-  --color-brand-soft: #e6f1ff;  /* primary-selected(light) */
-  --color-accent: #6e6eff;      /* ✓ Vibe purple */
-  --color-danger: #d83a52;      /* Vibe negative */
-  --color-success: #00b267;     /* ✓ Vibe green */
+  /* ---- 표면/배경 (쿨 뉴트럴 갤러리) ---- */
+  --color-bg: #f1f1ef;          /* 뉴트럴 라이트 그레이 */
+  --color-surface: #ffffff;     /* 순백 */
+  --color-border: #e4e3df;      /* 차분한 보더 */
 
-  --radius-card: 12px;
+  /* ---- 텍스트 (뉴트럴 잉크) ---- */
+  --color-ink: #1c1b1a;         /* 거의 검정 */
+  --color-ink-2: #55524e;       /* 보조 텍스트 */
+  --color-muted: #8a8782;       /* 뮤트 그레이 */
+
+  /* ---- 액센트 (테라코타/로즈골드) ---- */
+  --color-brand: #b07a5b;       /* 테라코타 — All round Keeper 톤 */
+  --color-brand-strong: #8f5f44;/* hover */
+  --color-brand-ink: #ffffff;
+  --color-brand-soft: #f0e7e0;  /* 선택/소프트 배경 */
+
+  /* ---- 보조 의미색 (저채도) ---- */
+  --color-accent: #97a08a;      /* 뮤트 세이지 */
+  --color-danger: #b0574c;      /* 뮤트 테라코타 */
+  --color-success: #6f8f6a;     /* 뮤트 그린 */
+
+  --radius-card: 6px;
   --radius-pill: 999px;
 
-  --shadow-soft: 0 1px 2px rgba(10, 15, 31, 0.04), 0 10px 30px -16px rgba(10, 15, 31, 0.18);
-  --shadow-lift: 0 18px 48px -20px rgba(20, 45, 130, 0.32);
+  /* 그림자 — 거의 없음, 종이 위 살짝 떠있는 정도 */
+  --shadow-soft: 0 1px 2px rgba(44, 40, 35, 0.03), 0 12px 32px -24px rgba(44, 40, 35, 0.18);
+  --shadow-lift: 0 20px 50px -28px rgba(44, 40, 35, 0.28);
 
-  --font-sans: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+  --font-sans: "Noto Sans KR", system-ui, sans-serif;
+  --font-serif: "Noto Sans KR", system-ui, sans-serif;
 }
 
 html {
@@ -38,13 +47,15 @@ body {
   background: var(--color-bg);
   color: var(--color-ink);
   font-family: var(--font-sans);
-  letter-spacing: -0.011em;
+  font-weight: 400;
+  letter-spacing: -0.006em;
   font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: var(--color-brand);
-  color: #fff;
+  background: var(--color-ink);
+  color: var(--color-surface);
 }
 
 /* 숫자 정렬 */
@@ -52,42 +63,56 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- 디스플레이(헤딩) — Noto Sans, 굵게 ---------- */
+.display {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+/* 작은 라벨/아이브로 — 대문자 + 자간 */
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
 /* ---------- 버튼 ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  border-radius: 8px; /* Vibe 버튼: 사각 라운드 */
-  font-weight: 650;
+  gap: 0.45rem;
+  border-radius: 4px;
+  font-weight: 500;
   line-height: 1;
-  padding: 0.8rem 1.25rem;
+  padding: 0.85rem 1.4rem;
   transition:
-    transform 0.12s ease,
-    background-color 0.15s ease,
-    box-shadow 0.15s ease,
-    opacity 0.15s ease;
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
   cursor: pointer;
   white-space: nowrap;
 }
 .btn:active {
-  transform: translateY(1px);
+  transform: translateY(0.5px);
 }
 .btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  transform: none;
 }
+/* 기본 CTA — 에스프레소 다크 (에디토리얼) */
 .btn-primary {
-  background: var(--color-brand);
-  color: var(--color-brand-ink);
-  box-shadow: 0 8px 22px -12px rgba(0, 115, 234, 0.7);
+  background: var(--color-ink);
+  color: var(--color-surface);
 }
 .btn-primary:hover:not(:disabled) {
   background: var(--color-brand-strong);
 }
 .btn-outline {
-  background: var(--color-surface);
+  background: transparent;
   color: var(--color-ink);
   border: 1px solid var(--color-border);
 }
@@ -99,7 +124,27 @@ body {
   color: #181600;
 }
 .btn-kakao:hover:not(:disabled) {
-  filter: brightness(0.96);
+  filter: brightness(0.97);
+}
+
+/* 텍스트형 링크 버튼 — 밑줄 (레퍼런스의 "shop" 톤) */
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--color-ink);
+  transition: opacity 0.2s ease, gap 0.2s ease;
+}
+.btn-link:hover {
+  gap: 0.7rem;
+}
+
+/* 큰 CTA */
+.btn-lg {
+  padding: 1rem 1.8rem;
+  font-size: 0.95rem;
 }
 
 /* ---------- 카드 ---------- */
@@ -115,37 +160,38 @@ body {
 /* ---------- 칩 ---------- */
 .chip {
   border-radius: var(--radius-pill);
-  padding: 0.5rem 0.95rem;
-  font-size: 0.875rem;
-  font-weight: 550;
-  transition: all 0.15s ease;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 450;
+  transition: all 0.2s ease;
   border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: transparent;
   color: var(--color-muted);
   cursor: pointer;
 }
 .chip:hover {
   color: var(--color-ink);
+  border-color: var(--color-ink);
 }
 .chip-active {
   background: var(--color-ink);
-  color: #fff;
+  color: var(--color-surface);
   border-color: var(--color-ink);
 }
 
 /* ---------- 인풋 ---------- */
 .input {
   width: 100%;
-  border-radius: 11px;
+  border-radius: 4px;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
-  padding: 0.7rem 0.85rem;
+  padding: 0.75rem 0.9rem;
   font-size: 0.92rem;
   color: var(--color-ink);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .input::placeholder {
-  color: #aab2c0;
+  color: #b6ada0;
 }
 .input:focus {
   outline: none;
@@ -165,20 +211,14 @@ body {
   }
 }
 .rise {
-  animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* 시그널(전파) 모티프 */
-.signal-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
-  background-size: 22px 22px;
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Scroll Down 큐 */
 @keyframes nudge {
   0%, 100% {
     transform: translateY(0);
-    opacity: 0.65;
+    opacity: 0.6;
   }
   50% {
     transform: translateY(6px);
@@ -189,8 +229,8 @@ body {
   animation: nudge 1.8s ease-in-out infinite;
 }
 
-/* 큰 CTA */
-.btn-lg {
-  padding: 1rem 1.6rem;
-  font-size: 1rem;
+/* 시그널(전파) 모티프 — 잔잔하게 */
+.signal-grid {
+  background-image: radial-gradient(rgba(44, 40, 35, 0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
