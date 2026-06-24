@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ProductThumb } from "@/shared/components/ProductThumb";
 import { formatKRW } from "@/shared/lib/format";
+import { storeBuyUrl } from "@/shared/lib/store";
 import type { ProductListItem } from "../model/types";
 
 export function ProductCard({ product }: { product: ProductListItem }) {
@@ -11,7 +12,7 @@ export function ProductCard({ product }: { product: ProductListItem }) {
   const href = `/products/${product.id}`;
 
   return (
-    <div className="card flex flex-col overflow-hidden transition hover:border-ink/25 hover:shadow-soft">
+    <div className="card flex h-full flex-col overflow-hidden transition hover:border-ink/25 hover:shadow-soft">
       {/* 이미지 */}
       <Link href={href} className="group relative block bg-bg">
         <ProductThumb
@@ -40,7 +41,7 @@ export function ProductCard({ product }: { product: ProductListItem }) {
       <div className="flex flex-1 flex-col gap-2.5 p-3.5">
         <div className="flex items-start justify-between gap-2">
           <Link href={href} className="min-w-0">
-            <h3 className="line-clamp-2 text-sm font-medium leading-snug text-ink hover:text-brand-strong">
+            <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-snug text-ink hover:text-brand-strong">
               {product.name}
             </h3>
           </Link>
@@ -65,14 +66,16 @@ export function ProductCard({ product }: { product: ProductListItem }) {
           product.summary && <p className="line-clamp-1 text-xs text-muted">{product.summary}</p>
         )}
 
-        {/* 액션 */}
-        <div className="mt-auto grid grid-cols-2 gap-2 pt-1">
-          <Link href={href} className="btn btn-outline !px-2 !py-2.5 text-[13px]">
-            장바구니
-          </Link>
-          <Link href={href} className="btn btn-primary !px-2 !py-2.5 text-[13px]">
-            바로구매
-          </Link>
+        {/* 액션 — 네이버 스토어로 이동 */}
+        <div className="mt-auto pt-1">
+          <a
+            href={storeBuyUrl(product.storeUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary w-full !px-2 !py-2.5 text-[13px]"
+          >
+            스토어에서 구매 <span aria-hidden>↗</span>
+          </a>
         </div>
       </div>
     </div>

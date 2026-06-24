@@ -1,42 +1,79 @@
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap");
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css");
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 
 /* ============================================================
-   무전기마트 디자인 시스템 — "콰이엇 모던 커머스"
-   웜 뉴트럴(샌드/그레이지) 바탕 · 클레이 단일 액센트 ·
-   디스플레이 세리프 + Pretendard 본문 · 여백 중심 에디토리얼
+   무전기마트 디자인 시스템 — "trace 정통 톤"
+   뉴트럴 화이트 바탕 · 잉크 본문 · 블루 브랜드 액센트 ·
+   그린(검증)/레드(부정) 시맨틱 · Hairline 구조
    ============================================================ */
 @theme {
-  /* ---- 표면/배경 (쿨 뉴트럴 갤러리) ---- */
-  --color-bg: #f1f1ef;          /* 뉴트럴 라이트 그레이 */
-  --color-surface: #ffffff;     /* 순백 */
-  --color-border: #e4e3df;      /* 차분한 보더 */
+  /* ---- Neutral scale (#171717 → #ffffff, 11 step) ---- */
+  --color-neutral-950: #171717;
+  --color-neutral-900: #1f1f1f;
+  --color-neutral-800: #2e2e2e;
+  --color-neutral-700: #404040;
+  --color-neutral-600: #525252;
+  --color-neutral-500: #737373;
+  --color-neutral-400: #a3a3a3;
+  --color-neutral-300: #d4d4d4;
+  --color-neutral-200: #e5e5e5;
+  --color-neutral-100: #f5f5f5;
+  --color-neutral-0: #ffffff;
 
-  /* ---- 텍스트 (뉴트럴 잉크) ---- */
-  --color-ink: #1c1b1a;         /* 거의 검정 */
-  --color-ink-2: #55524e;       /* 보조 텍스트 */
-  --color-muted: #8a8782;       /* 뮤트 그레이 */
+  /* ---- Brand (Primary Blue · Trace accent) ---- */
+  --color-brand-50: #e6f5ff;
+  --color-brand-100: #cceaff;
+  --color-brand-500: #0099ff;
+  --color-brand-700: #007acc;
 
-  /* ---- 액센트 (테라코타/로즈골드) ---- */
-  --color-brand: #b07a5b;       /* 테라코타 — All round Keeper 톤 */
-  --color-brand-strong: #8f5f44;/* hover */
+  /* ---- Accent (검증/추천 그린) ---- */
+  --color-acc-50: #f0fdf4;
+  --color-acc-100: #dcfce7;
+  --color-acc-500: #22c55e;
+  --color-acc-700: #15803d;
+
+  /* ---- Negative (레드) ---- */
+  --color-neg-50: #fff1f1;
+  --color-neg-100: #ffe2e2;
+  --color-neg-500: #ff4c4c;
+  --color-neg-700: #cc3d3d;
+
+  --color-star: #ffa93b;
+
+  /* ---- Semantic alias (Light) ---- */
+  --color-bg: #f5f5f5;          /* --bg-2 / neutral-100 — 페이지 베이스(레이어링) */
+  --color-surface: #ffffff;     /* --bg / neutral-0 */
+  --color-border: #e5e5e5;      /* --line / neutral-200 */
+  --color-line-2: #d4d4d4;      /* --line-2 / neutral-300 */
+
+  --color-ink: #171717;         /* --fg / neutral-950 */
+  --color-ink-2: #525252;       /* --fg-2 / neutral-600 */
+  --color-muted: #a3a3a3;       /* --fg-3 / neutral-400 */
+
+  --color-brand: #0099ff;       /* --accent / brand-500 */
+  --color-brand-strong: #007acc;/* brand-700 (hover) */
   --color-brand-ink: #ffffff;
-  --color-brand-soft: #f0e7e0;  /* 선택/소프트 배경 */
+  --color-brand-soft: #e6f5ff;  /* brand-50 (focus ring/soft bg) */
 
-  /* ---- 보조 의미색 (저채도) ---- */
-  --color-accent: #97a08a;      /* 뮤트 세이지 */
-  --color-danger: #b0574c;      /* 뮤트 테라코타 */
-  --color-success: #6f8f6a;     /* 뮤트 그린 */
+  --color-accent: #737373;      /* 보조 뉴트럴 그레이 */
+  --color-danger: #ff4c4c;      /* negative-500 */
+  --color-success: #22c55e;     /* accent-500 */
 
-  --radius-card: 6px;
-  --radius-pill: 999px;
+  /* ---- Radius (정통 톤) ---- */
+  --radius-micro: 4px;          /* 좌표 박스 등 미세 */
+  --radius-btn: 8px;            /* 버튼/입력/맵링크 */
+  --radius-card: 12px;          /* 카드/배너/맵/통계그리드 */
+  --radius-pill: 999px;         /* 칩/태그/아바타 */
 
-  /* 그림자 — 거의 없음, 종이 위 살짝 떠있는 정도 */
-  --shadow-soft: 0 1px 2px rgba(44, 40, 35, 0.03), 0 12px 32px -24px rgba(44, 40, 35, 0.18);
-  --shadow-lift: 0 20px 50px -28px rgba(44, 40, 35, 0.28);
+  /* ---- Shadow (기본 무그림자, Hairline 구조) ---- */
+  --shadow-01: 0 1px 2px rgba(0, 0, 0, 0.05);   /* 잔잔한 깊이 */
+  --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.06); /* 카드 hover (shadow-02) */
+  --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.08); /* 모달/시트 (shadow-03) */
 
-  --font-sans: "Noto Sans KR", system-ui, sans-serif;
-  --font-serif: "Noto Sans KR", system-ui, sans-serif;
+  --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-serif: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
 }
 
 html {
@@ -84,7 +121,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  border-radius: 4px;
+  border-radius: var(--radius-btn);
   font-weight: 500;
   line-height: 1;
   padding: 0.85rem 1.4rem;
@@ -182,7 +219,7 @@ body {
 /* ---------- 인풋 ---------- */
 .input {
   width: 100%;
-  border-radius: 4px;
+  border-radius: var(--radius-btn);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   padding: 0.75rem 0.9rem;
@@ -191,7 +228,7 @@ body {
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .input::placeholder {
-  color: #b6ada0;
+  color: var(--color-muted);
 }
 .input:focus {
   outline: none;
@@ -231,6 +268,6 @@ body {
 
 /* 시그널(전파) 모티프 — 잔잔하게 */
 .signal-grid {
-  background-image: radial-gradient(rgba(44, 40, 35, 0.06) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(20, 18, 16, 0.06) 1px, transparent 1px);
   background-size: 24px 24px;
 }

@@ -1,51 +1,26 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { useProduct } from "../../../model/queries";
-import { useCartStore } from "@/shared/stores/cartStore";
 import { ProductThumb } from "@/shared/components/ProductThumb";
 import { formatKRW } from "@/shared/lib/format";
+import { storeBuyUrl } from "@/shared/lib/store";
 
 export function ProductDetailView({ id }: { id: string }) {
-  const router = useRouter();
   const { data: product, isLoading, isError } = useProduct(id);
-  const addItem = useCartStore((s) => s.addItem);
-
-  const [variantId, setVariantId] = useState<number | null>(null);
-  const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
 
   if (isLoading) return <div className="py-24 text-center text-muted">불러오는 중…</div>;
   if (isError || !product)
     return <div className="py-24 text-center text-danger">상품을 찾을 수 없습니다.</div>;
 
-  const selected = product.variants.find((v) => v.id === variantId) ?? null;
-  const allSoldout = product.variants.every((v) => v.soldout);
   const discount =
     product.listPrice && product.listPrice > product.salePrice
       ? Math.round((1 - product.salePrice / product.listPrice) * 100)
       : 0;
 
-  function handleAdd(goCheckout: boolean) {
-    if (!selected || !product) return;
-    addItem(
-      {
-        variantId: selected.id,
-        productId: product.id,
-        productName: product.name,
-        optionName: selected.optionName,
-        unitPrice: selected.price,
-        thumbnailUrl: product.thumbnailUrl,
-      },
-      qty,
-    );
-    if (goCheckout) router.push("/cart");
-    else {
-      setAdded(true);
-      setTimeout(() => setAdded(false), 1500);
-    }
-  }
+  // "기본" 단일 옵션은 표시하지 않음
+  const optionNames = product.variants
+    .map((v) => v.optionName)
+    .filter((o) => o && o !== "기본");
 
   return (
     <div className="grid gap-8 md:grid-cols-2 md:gap-10">
@@ -70,49 +45,32 @@ export function ProductDetailView({ id }: { id: string }) {
           )}
         </div>
 
-        <div className="space-y-2.5">
-          <label className="text-sm font-semibold">옵션 선택</label>
-          <select
-            value={variantId ?? ""}
-            onChange={(e) => setVariantId(Number(e.target.value) || null)}
-            className="input"
-            disabled={allSoldout}
-          >
-            <option value="">{allSoldout ? "품절" : "옵션을 선택하세요"}</option>
-            {product.variants.map((v) => (
-              <option key={v.id} value={v.id} disabled={v.soldout}>
-                {v.optionName} · {formatKRW(v.price)}
-                {v.soldout ? " (품절)" : ""}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        {selected && (
-          <div className="flex items-center justify-between rounded-card bg-bg p-3.5">
-            <span className="text-sm font-medium text-muted">수량</span>
-            <div className="flex items-center gap-3">
-              <div className="flex items-center rounded-full border border-border bg-surface">
-                <button onClick={() => setQty((q) => Math.max(1, q - 1))} className="px-3.5 py-1.5 text-lg text-muted hover:text-ink">
-                  −
-                </button>
-                <span className="w-9 text-center font-semibold tabular">{qty}</span>
-                <button onClick={() => setQty((q) => q + 1)} className="px-3.5 py-1.5 text-lg text-muted hover:text-ink">
-                  +
-                </button>
-              </div>
-              <span className="w-24 text-right font-extrabold tabular">{formatKRW(selected.price * qty)}</span>
+        {optionNames.length > 0 && (
+          <div className="space-y-2">
+            <p className="text-sm font-semibold">옵션</p>
+            <div className="flex flex-wrap gap-2">
+              {optionNames.map((o) => (
+                <span key={o} className="rounded-full border border-border px-3 py-1.5 text-sm text-ink-2">
+                  {o}
+                </span>
+              ))}
             </div>
           </div>
         )}
 
-        <div className="flex gap-3 pt-1">
-          <button onClick={() => handleAdd(false)} disabled={!selected} className="btn btn-outline flex-1">
-            {added ? "담겼습니다 ✓" : "장바구니"}
-          </button>
-          <button onClick={() => handleAdd(true)} disabled={!selected} className="btn btn-primary flex-1">
-            바로 구매
-          </button>
+        {/* 구매 — 네이버 스토어로 이동 */}
+        <div className="pt-1">
+          <a
+            href={storeBuyUrl(product.storeUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-primary w-full !rounded-none !py-4 text-[15px]"
+          >
+            네이버 스토어에서 구매하기 <span aria-hidden>↗</span>
+          </a>
+          <p className="mt-2.5 text-center text-xs text-muted">
+            결제·배송은 무전기마트 네이버 스마트스토어에서 진행됩니다.
+          </p>
         </div>
 
         {product.description && (

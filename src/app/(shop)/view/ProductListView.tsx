@@ -119,7 +119,7 @@ export function ProductListView() {
           {pageItems.length > 0 && (
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
               {pageItems.map((p, i) => (
-                <div key={p.id} className="rise" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
+                <div key={p.id} className="rise h-full" style={{ animationDelay: `${Math.min(i, 8) * 40}ms` }}>
                   <ProductCard product={p} />
                 </div>
               ))}

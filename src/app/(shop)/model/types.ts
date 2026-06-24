@@ -9,6 +9,7 @@ export type ProductListItem = {
   listPrice: number | null;
   colors?: string[]; // 색상 스와치(hex)
   soldout: boolean;
+  storeUrl?: string | null; // 네이버 스토어 딥링크 (없으면 스토어 메인)
 };
 
 export type ProductVariantDetail = {
@@ -29,8 +30,9 @@ export type ProductDetail = {
   listPrice: number | null;
   thumbnailUrl: string | null;
   variants: ProductVariantDetail[];
+  storeUrl?: string | null; // 네이버 스토어 딥링크 (없으면 스토어 메인)
 };
 
 export type ProductSort = "latest" | "price_asc" | "price_desc";
 
-export const CATEGORIES = ["생활용", "업무용", "LTE", "악세서리"] as const;
+export const CATEGORIES = ["생활용", "업무용", "악세서리", "중고", "렌탈"] as const;

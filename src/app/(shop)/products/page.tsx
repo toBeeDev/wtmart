@@ -3,7 +3,7 @@ import { ProductListView } from "../view/ProductListView";
 
 export const metadata = {
   title: "PRODUCT · 무전기마트",
-  description: "생활용·업무용·LTE 무전기와 악세서리 전체 상품",
+  description: "생활용·업무용 무전기와 악세서리·중고·렌탈 전체 상품",
 };
 
 export default function ProductsPage() {
@@ -14,7 +14,7 @@ export default function ProductsPage() {
         <p className="eyebrow text-brand">ALL PRODUCTS</p>
         <h1 className="display mt-3 text-[2rem] leading-tight sm:text-[2.6rem]">제품</h1>
         <p className="mt-3 max-w-md text-sm font-light text-muted">
-          생활용·업무용·LTE 무전기와 악세서리를 한눈에. 현장에 꼭 맞는 모델을 골라보세요.
+          생활용·업무용 무전기부터 악세서리·중고·렌탈까지 한눈에. 현장에 꼭 맞는 모델을 골라보세요.
         </p>
       </div>
 
