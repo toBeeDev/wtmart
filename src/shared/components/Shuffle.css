@@ -1,0 +1,35 @@
+/* Shuffle — 폰트/크기는 부모(헤딩)에서 상속받도록 구성. 데모용 픽셀 폰트/대문자 변환 제거. */
+.shuffle-parent {
+  display: inline-block;
+  white-space: normal;
+  word-wrap: break-word;
+  will-change: transform;
+  line-height: inherit;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  /* 셔플 준비 전까지 숨겨 깜빡임 방지 (is-ready에서 노출) */
+  visibility: hidden;
+}
+
+.shuffle-parent.is-ready {
+  visibility: visible;
+}
+
+.shuffle-char-wrapper {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: baseline;
+  position: relative;
+}
+
+.shuffle-char-wrapper > span {
+  display: inline-flex;
+  will-change: transform;
+}
+
+.shuffle-char {
+  line-height: 1;
+  display: inline-block;
+  text-align: center;
+}

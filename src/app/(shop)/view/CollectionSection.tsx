@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Reveal } from "@/shared/components/Reveal";
 
 const CATEGORIES = [
   {
@@ -24,20 +25,20 @@ const CATEGORIES = [
 
 export function CollectionSection() {
   return (
-    <section id="collection" className="scroll-mt-24 bg-surface">
+    <section id="collection" className="scroll-mt-24 bg-bg-soft">
       <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
         {/* 헤더 */}
-        <div className="mx-auto max-w-xl text-center">
+        <Reveal className="mx-auto max-w-xl text-center">
           <h2 className="display text-[2rem] font-bold tracking-tight text-ink sm:text-[2.6rem]">
             Our Collection
           </h2>
           <p className="mt-3 text-sm text-ink-2 sm:text-[15px]">
             현장에 꼭 맞는 무전기를 용도별로 골라보세요.
           </p>
-        </div>
+        </Reveal>
 
         {/* 카드 그리드 */}
-        <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <Reveal delay={0.1} className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {CATEGORIES.map((c) => (
             <Link key={c.label} href={c.href} className="group block">
               <div className="relative aspect-[4/3] w-full overflow-hidden border border-border bg-white">
@@ -56,7 +57,7 @@ export function CollectionSection() {
               </span>
             </Link>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

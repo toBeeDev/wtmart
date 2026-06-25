@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { demoList } from "@/shared/lib/devSeed";
 import { ProductCard } from "./ProductCard";
+import { Reveal } from "@/shared/components/Reveal";
 import type { ProductListItem } from "../model/types";
 
 // 홈 베스트셀러 — 서버 컴포넌트에서 카탈로그를 직접 읽어 렌더 (8개)
@@ -11,7 +12,7 @@ export function FeaturedProducts() {
   return (
     <section id="featured" className="scroll-mt-24 bg-bg">
       <div className="mx-auto w-full max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
-        <div className="flex items-end justify-between gap-4">
+        <Reveal className="flex items-end justify-between gap-4">
           <div>
             <p className="eyebrow text-ink-2">BEST SELLER</p>
             <h2 className="display mt-3 text-[2rem] font-bold tracking-tight text-ink sm:text-[2.6rem]">
@@ -24,13 +25,13 @@ export function FeaturedProducts() {
           >
             전체 상품 <span aria-hidden>→</span>
           </Link>
-        </div>
+        </Reveal>
 
-        <div className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <Reveal delay={0.1} className="mt-12 grid grid-cols-2 gap-4 lg:grid-cols-4">
           {items.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
-        </div>
+        </Reveal>
 
         <div className="mt-10 text-center sm:hidden">
           <Link href="/products" className="btn btn-outline !rounded-none !px-8">

@@ -1,4 +1,4 @@
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css");
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap");
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 
@@ -42,7 +42,8 @@
   --color-star: #ffa93b;
 
   /* ---- Semantic alias (Light) ---- */
-  --color-bg: #f5f5f5;          /* --bg-2 / neutral-100 — 페이지 베이스(레이어링) */
+  --color-bg: #ffffff;          /* --bg / neutral-0 — 클린 화이트 베이스 */
+  --color-bg-soft: #f7f8fa;     /* 미세 레이어용 (필요 시) */
   --color-surface: #ffffff;     /* --bg / neutral-0 */
   --color-border: #e5e5e5;      /* --line / neutral-200 */
   --color-line-2: #d4d4d4;      /* --line-2 / neutral-300 */
@@ -51,10 +52,10 @@
   --color-ink-2: #525252;       /* --fg-2 / neutral-600 */
   --color-muted: #a3a3a3;       /* --fg-3 / neutral-400 */
 
-  --color-brand: #0099ff;       /* --accent / brand-500 */
-  --color-brand-strong: #007acc;/* brand-700 (hover) */
+  --color-brand: #171717;       /* 흑백 액센트 — 잉크 블랙 (neutral-950) */
+  --color-brand-strong: #000000;/* hover */
   --color-brand-ink: #ffffff;
-  --color-brand-soft: #e6f5ff;  /* brand-50 (focus ring/soft bg) */
+  --color-brand-soft: #f0f0f0;  /* 소프트 선택/포커스 배경 — 라이트 그레이 */
 
   --color-accent: #737373;      /* 보조 뉴트럴 그레이 */
   --color-danger: #ff4c4c;      /* negative-500 */
@@ -71,8 +72,8 @@
   --shadow-soft: 0 4px 12px rgba(0, 0, 0, 0.06); /* 카드 hover (shadow-02) */
   --shadow-lift: 0 8px 24px rgba(0, 0, 0, 0.08); /* 모달/시트 (shadow-03) */
 
-  --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", system-ui, sans-serif;
-  --font-serif: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-sans: "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-serif: "Noto Sans KR", "Apple SD Gothic Neo", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
 }
 

@@ -1,12 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Reveal } from "@/shared/components/Reveal";
 
 export function AboutSection() {
   return (
-    <section id="about" className="scroll-mt-24 bg-bg">
+    <section id="about" className="scroll-mt-24 bg-bg-soft">
       <div className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-10 px-5 py-20 sm:px-8 sm:py-28 lg:grid-cols-2 lg:gap-16">
         {/* 카피 */}
-        <div>
+        <Reveal>
           <h2 className="display text-[2rem] font-bold tracking-tight text-ink sm:text-[2.6rem]">
             About Us
           </h2>
@@ -23,10 +24,10 @@ export function AboutSection() {
           >
             LEARN MORE <span aria-hidden>→</span>
           </Link>
-        </div>
+        </Reveal>
 
         {/* 이미지 */}
-        <div className="relative aspect-[5/4] w-full overflow-hidden border border-border bg-white">
+        <Reveal delay={0.12} className="relative aspect-[5/4] w-full overflow-hidden border border-border bg-white">
           <Image
             src="/products/p40.png"
             alt="모토로라 생활무전기 모토로라골드"
@@ -34,7 +35,7 @@ export function AboutSection() {
             sizes="(max-width:1024px) 100vw, 560px"
             className="object-contain p-10"
           />
-        </div>
+        </Reveal>
       </div>
     </section>
   );
